@@ -1,9 +1,13 @@
-import { distanceKm, getStations, mapUrl } from '../utils/youbike.js'
+import { distanceKm, getStations } from '../utils/youbike.js'
+import { stationCarousel } from '../utils/flex.js'
+import { setLocation } from '../utils/location.js'
 
 const MAX_RESULTS = 5
 
 export default async (event) => {
   const { latitude, longitude } = event.message
+  // 記住定位，之後的查詢結果會依距離排序
+  setLocation(event.source?.userId, latitude, longitude)
 
   try {
     const stations = await getStations()
@@ -16,13 +20,15 @@ export default async (event) => {
       .sort((a, b) => a.distance - b.distance)
       .slice(0, MAX_RESULTS)
 
-    const lines = nearest.map(
-      (station) =>
-        `${station.name}（${station.city}，${station.distance.toFixed(2)} 公里）\n` +
-        `可借 ${station.bikes} ｜ 可還 ${station.slots}\n` +
-        `地圖：${mapUrl(station)}`,
-    )
-    await event.reply(`離你最近的 ${MAX_RESULTS} 個站點：\n\n${lines.join('\n\n')}`)
+    await event.reply([
+      {
+        type: 'text',
+        text:
+          `離你最近的 ${MAX_RESULTS} 個站點：\n` +
+          '之後輸入站名、行政區或城市，會依你的定位距離排序（30 分鐘內有效）',
+      },
+      stationCarousel('附近 YouBike 站點', nearest),
+    ])
   } catch (error) {
     console.error(error.message)
     await event.reply('目前無法取得 YouBike 資料，請稍後再試')

@@ -1,4 +1,6 @@
-import { getStations, mapUrl } from '../utils/youbike.js'
+import { distanceKm, getStations } from '../utils/youbike.js'
+import { stationCarousel } from '../utils/flex.js'
+import { getLocation } from '../utils/location.js'
 import { HELP_TEXT } from './help.js'
 
 const MAX_RESULTS = 10
@@ -9,15 +11,6 @@ const CITY_ALIASES = {
   新北市: '新北市',
   臺北: '臺北市',
   臺北市: '臺北市',
-}
-
-const formatStation = (station) => {
-  const status = station.active ? '' : '（暫停營運）'
-  return (
-    `${station.name}（${station.area}）\n` +
-    `可借 ${station.bikes} ｜ 可還 ${station.slots}${status}\n` +
-    `地圖：${mapUrl(station)}`
-  )
 }
 
 /**
@@ -62,10 +55,29 @@ export default async (event, rawText) => {
     return
   }
 
-  const shown = matched.slice(0, MAX_RESULTS).map(formatStation)
-  const more =
-    matched.length > MAX_RESULTS
-      ? `\n…還有 ${matched.length - MAX_RESULTS} 站，請輸入更精確的站名`
-      : ''
-  await event.reply(`「${title}」共 ${matched.length} 站\n\n${shown.join('\n\n')}${more}`)
+  // 有最近傳來的定位（30 分鐘內）時，依距離由近到遠排序
+  const saved = getLocation(event.source?.userId)
+  let sortNote = ''
+  if (saved) {
+    matched = matched
+      .map((station) => ({
+        ...station,
+        distance: distanceKm(saved.latitude, saved.longitude, station.lat, station.lng),
+      }))
+      .sort((a, b) => a.distance - b.distance)
+    sortNote = '（已依你的定位距離排序）'
+  }
+
+  const shown = matched.slice(0, MAX_RESULTS)
+  const messages = [
+    { type: 'text', text: `「${title}」共 ${matched.length} 站${sortNote}` },
+    stationCarousel(`「${title}」站點查詢結果`, shown),
+  ]
+  if (matched.length > MAX_RESULTS) {
+    messages.push({
+      type: 'text',
+      text: `…還有 ${matched.length - MAX_RESULTS} 站，請輸入更精確的站名`,
+    })
+  }
+  await event.reply(messages)
 }
