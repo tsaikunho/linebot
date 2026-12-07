@@ -1,8 +1,8 @@
 import 'dotenv/config'
 import linebot from 'linebot'
-import commandBus from './commands/bus.js'
-
-const HELP_TEXT = '使用說明：\n輸入「公車 站牌名稱」查詢公車預估到站時間\n例如：公車 台大醫院'
+import queryStations from './commands/query.js'
+import nearbyStations from './commands/nearby.js'
+import { GREETING_WORDS, HELP_TEXT, HELP_WORDS } from './commands/help.js'
 
 const bot = linebot({
   channelId: process.env.CHANNEL_ID,
@@ -11,16 +11,24 @@ const bot = linebot({
 })
 
 bot.on('message', (event) => {
+  if (event.message.type === 'location') {
+    nearbyStations(event)
+    return
+  }
+
   if (event.message.type !== 'text') {
-    event.reply('目前只支援文字訊息。' + HELP_TEXT)
+    event.reply('目前只支援文字與位置訊息。\n\n' + HELP_TEXT)
     return
   }
 
   const text = event.message.text.trim()
-  if (text.startsWith('公車')) {
-    commandBus(event)
-  } else {
+  const lower = text.toLowerCase()
+  if (GREETING_WORDS.includes(lower)) {
+    event.reply('哈囉！我可以查 YouBike 站點的可借車數與可還車位。\n\n' + HELP_TEXT)
+  } else if (HELP_WORDS.includes(lower)) {
     event.reply(HELP_TEXT)
+  } else {
+    queryStations(event, text)
   }
 })
 
