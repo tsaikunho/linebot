@@ -1,0 +1,59 @@
+// 一次性設定腳本：建立 LINE 固定選單（Rich Menu）並設為所有使用者的預設選單
+// 執行方式：node scripts/setup-richmenu.js
+// 選單按鈕會送出文字「使用說明」與「清除定位」，由 index.js 處理
+import 'dotenv/config'
+import axios from 'axios'
+import fs from 'node:fs'
+
+const token = process.env.CHANNEL_ACCESS_TOKEN
+if (!token) {
+  console.error('請先在 .env 設定 CHANNEL_ACCESS_TOKEN')
+  process.exit(1)
+}
+const auth = { authorization: `Bearer ${token}` }
+
+const menu = {
+  size: { width: 2500, height: 843 },
+  selected: true,
+  name: 'YouBike 選單',
+  chatBarText: '選單',
+  areas: [
+    {
+      bounds: { x: 0, y: 0, width: 1250, height: 843 },
+      action: { type: 'message', text: '使用說明' },
+    },
+    {
+      bounds: { x: 1250, y: 0, width: 1250, height: 843 },
+      action: { type: 'message', text: '清除定位' },
+    },
+  ],
+}
+
+try {
+  // 1. 建立選單，取得 richMenuId
+  const { data: created } = await axios.post('https://api.line.me/v2/bot/richmenu', menu, {
+    headers: auth,
+  })
+  const richMenuId = created.richMenuId
+
+  // 2. 上傳選單圖片
+  await axios.post(
+    `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
+    fs.readFileSync('richmenu/menu.png'),
+    { headers: { ...auth, 'content-type': 'image/png' } },
+  )
+
+  // 3. 設為所有使用者的預設選單
+  await axios.post(`https://api.line.me/v2/bot/user/all/richmenu/${richMenuId}`, null, {
+    headers: auth,
+  })
+
+  console.log('固定選單已設定完成，richMenuId:', richMenuId)
+} catch (error) {
+  console.error(
+    '設定失敗：',
+    error.response?.status,
+    JSON.stringify(error.response?.data ?? error.message),
+  )
+  process.exit(1)
+}

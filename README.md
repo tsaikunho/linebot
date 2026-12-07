@@ -42,6 +42,16 @@ commands/nearby.js    位置查詢附近站點
 utils/youbike.js      抓取並統一兩個城市的資料格式、快取、距離計算
 ```
 
+## 聊天室固定選單
+
+聊天室底部有固定選單，按「使用說明」會顯示使用說明，按「清除定位」會取消距離排序。選單是設定在 LINE 官方帳號上，只需要設定一次：
+
+```bash
+node scripts/setup-richmenu.js
+```
+
+腳本會讀取 `.env` 的 `CHANNEL_ACCESS_TOKEN`，上傳 `richmenu/menu.png`，並設為所有使用者的預設選單。想更換圖片或文字，修改圖片後重新執行即可（舊選單會被新的預設選單取代）。
+
 ## 環境變數
 
 複製 `.env.sample` 為 `.env` 並填入 LINE 的設定：
