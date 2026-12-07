@@ -1,12 +1,12 @@
-// 一次性設定腳本：建立 LINE 固定選單（Rich Menu）並設為所有使用者的預設選單
+// 一次性設定腳本：建立兩個 LINE 固定選單（Rich Menu）
+//   - 「我的定位」：預設選單，所有使用者都看到
+//   - 「清除定位」：使用者設定定位後，由 utils/richmenu.js 為該使用者切換成這個選單
 // 執行方式：node scripts/setup-richmenu.js
-// 選單為 2500x843，兩格：左「使用說明」、右「清除定位」，按鈕會送出對應的文字，由 index.js 處理
-// 重新執行時會先刪除舊的「YouBike 選單」，避免留下沒有用的選單
+// 重新執行時會先刪除舊的「YouBike 選單」開頭的選單，避免留下沒有用的選單
 import 'dotenv/config'
 import axios from 'axios'
 import fs from 'node:fs'
-
-const MENU_NAME = 'YouBike 選單'
+import { MENU_PREFIX, MENU_NAMES } from '../utils/richmenu.js'
 
 const token = process.env.CHANNEL_ACCESS_TOKEN
 if (!token) {
@@ -15,10 +15,10 @@ if (!token) {
 }
 const auth = { authorization: `Bearer ${token}` }
 
-const menu = {
+// 兩個選單版面相同：左「使用說明」、右依狀態為「我的定位」或「清除定位」
+const layout = (text) => ({
   size: { width: 2500, height: 843 },
   selected: true,
-  name: MENU_NAME,
   chatBarText: '選單',
   areas: [
     {
@@ -27,40 +27,53 @@ const menu = {
     },
     {
       bounds: { x: 1250, y: 0, width: 1250, height: 843 },
-      action: { type: 'message', text: '清除定位' },
+      action: { type: 'message', text: text },
     },
   ],
+})
+
+const menus = [
+  { name: MENU_NAMES.unset, image: 'richmenu/menu-default.png', text: '我的定位' },
+  { name: MENU_NAMES.set, image: 'richmenu/menu-located.png', text: '清除定位' },
+]
+
+const createMenu = async ({ name, image, text }) => {
+  const { data } = await axios.post(
+    'https://api.line.me/v2/bot/richmenu',
+    { ...layout(text), name },
+    { headers: auth },
+  )
+  await axios.post(
+    `https://api-data.line.me/v2/bot/richmenu/${data.richMenuId}/content`,
+    fs.readFileSync(image),
+    { headers: { ...auth, 'content-type': 'image/png' } },
+  )
+  console.log(`已建立「${name}」：${data.richMenuId}`)
+  return data.richMenuId
 }
 
 try {
-  // 0. 刪除舊的同名選單
+  // 0. 刪除舊的選單
   const { data: list } = await axios.get('https://api.line.me/v2/bot/richmenu/list', {
     headers: auth,
   })
-  for (const old of list.richmenus.filter((m) => m.name === MENU_NAME)) {
+  for (const old of list.richmenus.filter((m) => m.name.startsWith(MENU_PREFIX))) {
     await axios.delete(`https://api.line.me/v2/bot/richmenu/${old.richMenuId}`, { headers: auth })
-    console.log('已刪除舊選單：', old.richMenuId)
+    console.log('已刪除舊選單：', old.name, old.richMenuId)
   }
 
-  // 1. 建立選單，取得 richMenuId
-  const { data: created } = await axios.post('https://api.line.me/v2/bot/richmenu', menu, {
+  // 1. 建立兩個選單並上傳圖片
+  let defaultId = null
+  for (const menu of menus) {
+    const id = await createMenu(menu)
+    if (menu.name === MENU_NAMES.unset) defaultId = id
+  }
+
+  // 2. 「我的定位」設為所有使用者的預設選單
+  await axios.post(`https://api.line.me/v2/bot/user/all/richmenu/${defaultId}`, null, {
     headers: auth,
   })
-  const richMenuId = created.richMenuId
-
-  // 2. 上傳選單圖片
-  await axios.post(
-    `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
-    fs.readFileSync('richmenu/menu.png'),
-    { headers: { ...auth, 'content-type': 'image/png' } },
-  )
-
-  // 3. 設為所有使用者的預設選單
-  await axios.post(`https://api.line.me/v2/bot/user/all/richmenu/${richMenuId}`, null, {
-    headers: auth,
-  })
-
-  console.log('固定選單已設定完成，richMenuId:', richMenuId)
+  console.log('已設為預設選單')
 } catch (error) {
   console.error(
     '設定失敗：',

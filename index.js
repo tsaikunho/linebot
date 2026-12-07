@@ -10,6 +10,7 @@ import {
   MY_LOCATION_WORDS,
 } from './commands/help.js'
 import { clearLocation } from './utils/location.js'
+import { showDefaultMenu } from './utils/richmenu.js'
 
 const bot = linebot({
   channelId: process.env.CHANNEL_ID,
@@ -50,6 +51,8 @@ bot.on('message', (event) => {
     })
   } else if (CLEAR_LOCATION_WORDS.includes(text)) {
     clearLocation(event.source?.userId)
+    // 選單切回「我的定位」
+    showDefaultMenu(event.source?.userId)
     event.reply('已清除定位，查詢結果將依站點順序顯示')
   } else {
     queryStations(event, text)

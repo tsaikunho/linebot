@@ -1,13 +1,17 @@
 import { distanceKm, getStations } from '../utils/youbike.js'
 import { stationCarousel } from '../utils/flex.js'
 import { setLocation } from '../utils/location.js'
+import { showClearLocationMenu } from '../utils/richmenu.js'
 
 const MAX_RESULTS = 5
 
 export default async (event) => {
   const { latitude, longitude } = event.message
+  const userId = event.source?.userId
   // 記住定位，之後的查詢結果會依距離排序
-  setLocation(event.source?.userId, latitude, longitude)
+  setLocation(userId, latitude, longitude)
+  // 設定定位後，選單的「我的定位」換成「清除定位」
+  showClearLocationMenu(userId)
 
   try {
     const stations = await getStations()
