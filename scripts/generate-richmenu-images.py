@@ -191,5 +191,5 @@ def build(path, right_text, mark):
     print('已產生', path)
 
 
-build('richmenu/menu-default.png', '我的定位', 'ok')
-build('richmenu/menu-located.png', '清除定位', 'x')
+build('../richmenu/menu-default.png', '我的定位', 'ok')
+build('../richmenu/menu-located.png', '清除定位', 'x')

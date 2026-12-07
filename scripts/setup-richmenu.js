@@ -33,8 +33,8 @@ const layout = (text) => ({
 })
 
 const menus = [
-  { name: MENU_NAMES.unset, image: 'richmenu/menu-default.png', text: '我的定位' },
-  { name: MENU_NAMES.set, image: 'richmenu/menu-located.png', text: '清除定位' },
+  { name: MENU_NAMES.unset, image: '../richmenu/menu-default.png', text: '我的定位' },
+  { name: MENU_NAMES.set, image: '../richmenu/menu-located.png', text: '清除定位' },
 ]
 
 const createMenu = async ({ name, image, text }) => {
