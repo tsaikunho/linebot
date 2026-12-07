@@ -1,9 +1,12 @@
 // 一次性設定腳本：建立 LINE 固定選單（Rich Menu）並設為所有使用者的預設選單
 // 執行方式：node scripts/setup-richmenu.js
-// 選單按鈕會送出文字「使用說明」與「清除定位」，由 index.js 處理
+// 選單按鈕會送出文字「使用說明」與「我的定位」，由 index.js 處理
+// 重新執行時會先刪除舊的「YouBike 選單」，避免留下沒有用的選單
 import 'dotenv/config'
 import axios from 'axios'
 import fs from 'node:fs'
+
+const MENU_NAME = 'YouBike 選單'
 
 const token = process.env.CHANNEL_ACCESS_TOKEN
 if (!token) {
@@ -15,7 +18,7 @@ const auth = { authorization: `Bearer ${token}` }
 const menu = {
   size: { width: 2500, height: 843 },
   selected: true,
-  name: 'YouBike 選單',
+  name: MENU_NAME,
   chatBarText: '選單',
   areas: [
     {
@@ -24,12 +27,21 @@ const menu = {
     },
     {
       bounds: { x: 1250, y: 0, width: 1250, height: 843 },
-      action: { type: 'message', text: '清除定位' },
+      action: { type: 'message', text: '我的定位' },
     },
   ],
 }
 
 try {
+  // 0. 刪除舊的同名選單
+  const { data: list } = await axios.get('https://api.line.me/v2/bot/richmenu/list', {
+    headers: auth,
+  })
+  for (const old of list.richmenus.filter((m) => m.name === MENU_NAME)) {
+    await axios.delete(`https://api.line.me/v2/bot/richmenu/${old.richMenuId}`, { headers: auth })
+    console.log('已刪除舊選單：', old.richMenuId)
+  }
+
   // 1. 建立選單，取得 richMenuId
   const { data: created } = await axios.post('https://api.line.me/v2/bot/richmenu', menu, {
     headers: auth,
