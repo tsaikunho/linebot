@@ -11,5 +11,5 @@ export const HELP_TEXT =
   '輸入「幫助」可再次看到這段說明'
 
 export const GREETING_WORDS = ['哈囉', '你好', '嗨', 'hi', 'hello']
-export const HELP_WORDS = ['幫助', '說明', 'help']
+export const HELP_WORDS = ['幫助', '說明', '使用說明', 'help']
 export const CLEAR_LOCATION_WORDS = ['清除定位']
