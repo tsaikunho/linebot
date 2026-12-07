@@ -1,6 +1,6 @@
 // 一次性設定腳本：建立 LINE 固定選單（Rich Menu）並設為所有使用者的預設選單
 // 執行方式：node scripts/setup-richmenu.js
-// 選單按鈕會送出文字「使用說明」與「我的定位」，由 index.js 處理
+// 選單為 2500x1686，六格：上排兩格、下排三格，按鈕會送出對應的文字，由 index.js 處理
 // 重新執行時會先刪除舊的「YouBike 選單」，避免留下沒有用的選單
 import 'dotenv/config'
 import axios from 'axios'
@@ -16,7 +16,7 @@ if (!token) {
 const auth = { authorization: `Bearer ${token}` }
 
 const menu = {
-  size: { width: 2500, height: 843 },
+  size: { width: 2500, height: 1686 },
   selected: true,
   name: MENU_NAME,
   chatBarText: '選單',
@@ -28,6 +28,18 @@ const menu = {
     {
       bounds: { x: 1250, y: 0, width: 1250, height: 843 },
       action: { type: 'message', text: '我的定位' },
+    },
+    {
+      bounds: { x: 0, y: 843, width: 833, height: 843 },
+      action: { type: 'message', text: '新北市' },
+    },
+    {
+      bounds: { x: 833, y: 843, width: 834, height: 843 },
+      action: { type: 'message', text: '臺北市' },
+    },
+    {
+      bounds: { x: 1667, y: 843, width: 833, height: 843 },
+      action: { type: 'message', text: '清除定位' },
     },
   ],
 }
