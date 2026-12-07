@@ -12,13 +12,13 @@ const stationBubble = (station) => ({
       { type: 'text', text: `${station.city}・${station.area}`, size: 'sm', color: '#888888' },
       {
         type: 'text',
-        text: `可借 ${station.bikes} ｜ 可還 ${station.slots}`,
+        text: `🚲 可借 ${station.bikes} ｜ 🅿️ 可還 ${station.slots}`,
         size: 'md',
         margin: 'md',
       },
       ...(station.distance === undefined
         ? []
-        : [{ type: 'text', text: `距離 ${station.distance.toFixed(2)} 公里`, size: 'sm' }]),
+        : [{ type: 'text', text: `👣 距離 ${station.distance.toFixed(2)} 公里`, size: 'sm' }]),
       ...(station.active ? [] : [{ type: 'text', text: '暫停營運', size: 'sm', color: '#ff5555' }]),
     ],
   },
@@ -27,10 +27,20 @@ const stationBubble = (station) => ({
     layout: 'vertical',
     contents: [
       {
-        type: 'button',
-        style: 'link',
-        height: 'sm',
+        // 卡通風圓角按鈕：📍 小圖示 + 文字，整顆可點擊
+        type: 'box',
+        layout: 'horizontal',
+        justifyContent: 'center',
+        alignItems: 'center',
+        spacing: 'sm',
+        backgroundColor: '#FFB703',
+        cornerRadius: '20px',
+        paddingAll: 'md',
         action: { type: 'uri', label: '在地圖上查看', uri: mapUrl(station) },
+        contents: [
+          { type: 'text', text: '📍', size: 'md', flex: 0 },
+          { type: 'text', text: '在地圖上查看', size: 'sm', weight: 'bold', color: '#23233B', flex: 0 },
+        ],
       },
     ],
   },
