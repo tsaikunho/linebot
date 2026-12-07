@@ -1,4 +1,4 @@
-import { getStations } from '../utils/youbike.js'
+import { getStations, mapUrl } from '../utils/youbike.js'
 import { HELP_TEXT } from './help.js'
 
 const MAX_RESULTS = 10
@@ -13,7 +13,11 @@ const CITY_ALIASES = {
 
 const formatStation = (station) => {
   const status = station.active ? '' : '（暫停營運）'
-  return `${station.name}（${station.area}）\n可借 ${station.bikes} ｜ 可還 ${station.slots}${status}`
+  return (
+    `${station.name}（${station.area}）\n` +
+    `可借 ${station.bikes} ｜ 可還 ${station.slots}${status}\n` +
+    `地圖：${mapUrl(station)}`
+  )
 }
 
 /**

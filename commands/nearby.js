@@ -1,4 +1,4 @@
-import { distanceKm, getStations } from '../utils/youbike.js'
+import { distanceKm, getStations, mapUrl } from '../utils/youbike.js'
 
 const MAX_RESULTS = 5
 
@@ -19,7 +19,8 @@ export default async (event) => {
     const lines = nearest.map(
       (station) =>
         `${station.name}（${station.city}，${station.distance.toFixed(2)} 公里）\n` +
-        `可借 ${station.bikes} ｜ 可還 ${station.slots}`,
+        `可借 ${station.bikes} ｜ 可還 ${station.slots}\n` +
+        `地圖：${mapUrl(station)}`,
     )
     await event.reply(`離你最近的 ${MAX_RESULTS} 個站點：\n\n${lines.join('\n\n')}`)
   } catch (error) {

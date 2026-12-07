@@ -68,6 +68,12 @@ export const getStations = async () => {
 }
 
 /**
+ * 產生 Google 地圖連結，點開即可看到站點位置
+ */
+export const mapUrl = (station) =>
+  `https://www.google.com/maps/search/?api=1&query=${station.lat},${station.lng}`
+
+/**
  * 計算兩點之間的直線距離（公里）
  */
 export const distanceKm = (lat1, lng1, lat2, lng2) => {
