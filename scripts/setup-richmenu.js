@@ -6,6 +6,7 @@
 import 'dotenv/config'
 import axios from 'axios'
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { MENU_PREFIX, MENU_NAMES } from '../utils/richmenu.js'
 
 const token = process.env.CHANNEL_ACCESS_TOKEN
@@ -33,8 +34,17 @@ const layout = (text) => ({
 })
 
 const menus = [
-  { name: MENU_NAMES.unset, image: '../richmenu/menu-default.png', text: '我的定位' },
-  { name: MENU_NAMES.set, image: '../richmenu/menu-located.png', text: '清除定位' },
+  // 圖片路徑以腳本所在位置為基準，從哪個資料夾執行都能找到
+  {
+    name: MENU_NAMES.unset,
+    image: fileURLToPath(new URL('../richmenu/menu-default.png', import.meta.url)),
+    text: '我的定位',
+  },
+  {
+    name: MENU_NAMES.set,
+    image: fileURLToPath(new URL('../richmenu/menu-located.png', import.meta.url)),
+    text: '清除定位',
+  },
 ]
 
 const createMenu = async ({ name, image, text }) => {
